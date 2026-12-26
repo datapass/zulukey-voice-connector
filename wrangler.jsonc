@@ -1,0 +1,13 @@
+{
+  // ZuluKey voice connector. Deployed into your own Cloudflare account by the "Deploy to Cloudflare" button.
+  "name": "zulukey-voice-connector",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // No request logs are kept by this Worker.
+  "observability": { "enabled": false },
+  "vars": {
+    "ZULUKEY_BASE_URL": "https://zulukey.com",
+    "ZULUKEY_AGENT_NAME": "AI receptionist"
+  }
+}

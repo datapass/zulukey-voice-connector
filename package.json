@@ -1,0 +1,16 @@
+{
+  "name": "zulukey-voice-connector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lets a voice AI agent get callers' details by text link through ZuluKey, during the call.",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node test/unit.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "license": "MIT"
+}
