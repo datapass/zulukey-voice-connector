@@ -1,0 +1,10 @@
+# The Deploy to Cloudflare button asks for each value below. Copy both from your ZuluKey dashboard:
+# Settings > Connect a voice agent.
+ZULUKEY_API_KEY=
+ZULUKEY_LOCK_SECRET=
+
+# Optional: text the link to callers from your own Twilio number (US numbers only).
+# Add these later as Worker secrets if you want the connector to send the text itself.
+# TWILIO_ACCOUNT_SID=
+# TWILIO_AUTH_TOKEN=
+# TWILIO_FROM_NUMBER=
