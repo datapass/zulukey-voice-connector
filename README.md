@@ -9,12 +9,17 @@ copy of the connector has, so ZuluKey only ever holds locked details, and hands 
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/datapass/zulukey-voice-connector)
 
-## Set up (about 3 minutes)
+## Set up (about 5 minutes)
 
 1. On your ZuluKey dashboard, open **Settings > Connect a voice agent**. It gives you two values:
    `ZULUKEY_API_KEY` and `ZULUKEY_LOCK_SECRET`. The lock secret is made in your browser and never sent to ZuluKey.
-2. Click **Deploy to Cloudflare** above, sign in (a free account is enough), paste the two values and deploy.
-3. Paste the address Cloudflare gives you (like `https://zulukey-voice-connector.you.workers.dev`) back into the dashboard.
+   Save both in your password manager: Cloudflare won't show them again.
+2. Click **Deploy to Cloudflare** above, sign in (a free account is enough) and deploy.
+3. Add the two values as secrets: in your Worker, **Settings > Runtime variables and secrets > Add variable**, type
+   **Secret**, names `ZULUKEY_API_KEY` and `ZULUKEY_LOCK_SECRET`, then **Deploy**. Use that section, not the Build
+   section's variables, which the running connector can't see. (If Cloudflare asks for the values while deploying,
+   paste them there instead.) `https://<your connector>/health` then shows `"configured":true`.
+4. Paste the connector's address (on the Worker's **Domains** tab, ending in `.workers.dev`) back into the dashboard.
    It checks the connector and shows the exact setup for your voice platform, including the connector token.
 
 ## Connect your voice platform

@@ -1,6 +1,6 @@
 {
   "name": "zulukey-voice-connector",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Lets a voice AI agent get callers' details by text link through ZuluKey, during the call.",
   "type": "module",

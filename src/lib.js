@@ -16,7 +16,7 @@
 // No dependencies. Standard Web APIs only (fetch, Web Crypto), so it also runs under Node.js 18+ for tests.
 // This file holds the logic; index.js holds only the Worker's request handler (Workers allow only handlers as exports there).
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 const INFO = 'zulukey-agent-v1';
 const KEY_LABEL = 'zk-voice-key-v1|';
 const TOKEN_LABEL = 'zk-voice-token-v1';
@@ -162,9 +162,16 @@ export async function getDetails(c, args, opts = {}) {
   const wait = Math.min(Math.max(Number.isInteger(waitArg) ? waitArg : 15, 0), 25);
   const until = Date.now() + wait * 1000;
   const step = opts.pollMs || 2000;
-  let st, labels = [];
+  let st, labels = [], misses = 0;
   for (;;) {
-    const r = await zk(c, 'GET', '/api/v1/agent-requests/' + id);
+    // A status check is safe to repeat: if one fails on the network (a dropped connection), wait and check again
+    // instead of failing the whole call. Collecting, below, is never retried: it happens once.
+    let r;
+    try { r = await zk(c, 'GET', '/api/v1/agent-requests/' + id); }
+    catch (e) {
+      if (++misses > 3 || Date.now() + 1000 >= until) throw e;
+      await sleep(Math.min(1000, Math.max(0, until - Date.now()))); continue;
+    }
     if (r.status === 429) {
       if (Date.now() + 3000 >= until) return { ok: true, message: 'Still waiting for the caller. Call get_details again in a few seconds.', data: { status: 'pending' } };
       await sleep(3000); continue;

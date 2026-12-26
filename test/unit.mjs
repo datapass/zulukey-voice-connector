@@ -79,5 +79,22 @@ r = await call('/nowhere', { body: {} });
 ok('unknown path: 404', r.status === 404);
 r = await call('/mcp', { body: { jsonrpc: '2.0', id: 1, method: 'ping' }, e: { ...env, ZULUKEY_BASE_URL: 'http://evil.example' } });
 ok('a plain-http ZuluKey address (other than this machine) is refused', r.status === 503);
+// a dropped connection during a status check is retried; a collect is not
+{
+  const { getDetails } = await import('../src/lib.js');
+  const real = globalThis.fetch; let n = 0, collects = 0;
+  globalThis.fetch = async (url, opt) => {
+    if (String(url).endsWith('/collect')) { collects++; return new Response(JSON.stringify({ message: 'gone' }), { status: 410 }); }
+    if (++n === 1) throw new TypeError('fetch failed');   // the first status check: the connection drops
+    return new Response(JSON.stringify({ status: 'declined', fields: ['Email'] }), { status: 200 });
+  };
+  const c = { base: 'https://zk.example', apiKey: 'k', lock: LOCK };
+  const r = await getDetails(c, { request_id: 'abcdefghijkl.nonce-aaaaaaaaaaaaaa', wait_seconds: 5 }, { pollMs: 10 });
+  ok('a dropped status check is retried instead of failing the call', r.ok && r.data.status === 'declined' && n === 2);
+  n = 0; globalThis.fetch = async (url) => { n++; throw new TypeError('fetch failed'); };
+  let threw = false; try { await getDetails(c, { request_id: 'abcdefghijkl.nonce-aaaaaaaaaaaaaa', wait_seconds: 5 }, { pollMs: 10 }); } catch { threw = true; }
+  ok('if ZuluKey stays unreachable, it gives up after a few tries', threw && n === 4);
+  globalThis.fetch = real;
+}
 console.log(`\nvoice connector unit: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
